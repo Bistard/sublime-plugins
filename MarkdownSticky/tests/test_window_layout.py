@@ -5,10 +5,15 @@ from __future__ import annotations
 import unittest
 
 from core.window_layout import (
+    DEFAULT_STICKY_FONT_SIZE,
+    MAX_STICKY_FONT_SIZE,
+    MIN_STICKY_FONT_SIZE,
     Rect,
     clamp_rect_to_work_area,
     compute_initial_rect,
+    normalize_sticky_font_size,
     scale_dip_to_px,
+    step_sticky_font_size,
 )
 
 
@@ -47,6 +52,23 @@ class TestWindowLayout(unittest.TestCase):
         r2 = compute_initial_rect(work_area=work, dpi=96, existing_rects=(r1,))
         self.assertLess(r2.x, r1.x)
         self.assertGreater(r2.y, r1.y)
+
+    def test_sticky_font_size_normalization_and_stepping(self) -> None:
+        self.assertEqual(DEFAULT_STICKY_FONT_SIZE, 12)
+        self.assertIsNone(normalize_sticky_font_size(None))
+        self.assertEqual(normalize_sticky_font_size(12), 12)
+        self.assertEqual(normalize_sticky_font_size(12.0), 12)
+        self.assertEqual(normalize_sticky_font_size(12.5), 12.5)
+        self.assertEqual(normalize_sticky_font_size(3), MIN_STICKY_FONT_SIZE)
+        self.assertEqual(normalize_sticky_font_size(99), MAX_STICKY_FONT_SIZE)
+        self.assertEqual(normalize_sticky_font_size("bad"), DEFAULT_STICKY_FONT_SIZE)
+        self.assertEqual(normalize_sticky_font_size(True), DEFAULT_STICKY_FONT_SIZE)
+
+        self.assertEqual(step_sticky_font_size(12, 1), 13)
+        self.assertEqual(step_sticky_font_size(12, -1), 11)
+        self.assertEqual(step_sticky_font_size(None, -1, fallback_size=15), 14)
+        self.assertEqual(step_sticky_font_size(MIN_STICKY_FONT_SIZE, -5), MIN_STICKY_FONT_SIZE)
+        self.assertEqual(step_sticky_font_size(MAX_STICKY_FONT_SIZE, 5), MAX_STICKY_FONT_SIZE)
 
 
 if __name__ == "__main__":

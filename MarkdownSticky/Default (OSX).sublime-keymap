@@ -7,10 +7,64 @@
         "keys": ["alt+d"],
         "command": "markdown_sticky_toggle_todo",
         "context": [
-            { "key": "setting.markdown_sticky_enabled", "operator": "not_equal", "operand": false },
             { "key": "panel_has_focus", "operator": "equal", "operand": false },
             { "key": "overlay_has_focus", "operator": "equal", "operand": false },
-            { "key": "selector", "operator": "equal", "operand": "text.html.markdown - meta.code-fence - markup.raw.code-fence - meta.frontmatter - comment.block.html - text.tex", "match_all": true }
+            { "key": "selector", "operator": "equal", "operand": "text.html.markdown - meta.code-fence - markup.raw.code-fence - meta.frontmatter - comment.block.html - text.tex", "match_all": true },
+            { "key": "md_sticky.can_toggle_todo", "operator": "equal", "operand": true }
+        ]
+    },
+    {
+        "keys": ["super+equals"],
+        "command": "markdown_sticky_adjust_font_size",
+        "args": { "delta": 1 },
+        "context": [
+            { "key": "md_sticky.in_sticky_window", "operator": "equal", "operand": true }
+        ]
+    },
+    {
+        "keys": ["super+plus"],
+        "command": "markdown_sticky_adjust_font_size",
+        "args": { "delta": 1 },
+        "context": [
+            { "key": "md_sticky.in_sticky_window", "operator": "equal", "operand": true }
+        ]
+    },
+    {
+        "keys": ["super+keypad_plus"],
+        "command": "markdown_sticky_adjust_font_size",
+        "args": { "delta": 1 },
+        "context": [
+            { "key": "md_sticky.in_sticky_window", "operator": "equal", "operand": true }
+        ]
+    },
+    {
+        "keys": ["super+minus"],
+        "command": "markdown_sticky_adjust_font_size",
+        "args": { "delta": -1 },
+        "context": [
+            { "key": "md_sticky.in_sticky_window", "operator": "equal", "operand": true }
+        ]
+    },
+    {
+        "keys": ["super+keypad_minus"],
+        "command": "markdown_sticky_adjust_font_size",
+        "args": { "delta": -1 },
+        "context": [
+            { "key": "md_sticky.in_sticky_window", "operator": "equal", "operand": true }
+        ]
+    },
+    {
+        "keys": ["super+0"],
+        "command": "markdown_sticky_reset_font_size",
+        "context": [
+            { "key": "md_sticky.in_sticky_window", "operator": "equal", "operand": true }
+        ]
+    },
+    {
+        "keys": ["super+keypad_0"],
+        "command": "markdown_sticky_reset_font_size",
+        "context": [
+            { "key": "md_sticky.in_sticky_window", "operator": "equal", "operand": true }
         ]
     }
 ]

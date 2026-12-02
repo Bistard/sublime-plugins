@@ -20,6 +20,20 @@
         "command": "markdown_sticky_toggle_todo"
     },
     {
+        "caption": "MarkdownSticky: Increase Sticky Font Size",
+        "command": "markdown_sticky_adjust_font_size",
+        "args": { "delta": 1 }
+    },
+    {
+        "caption": "MarkdownSticky: Decrease Sticky Font Size",
+        "command": "markdown_sticky_adjust_font_size",
+        "args": { "delta": -1 }
+    },
+    {
+        "caption": "MarkdownSticky: Reset Sticky Font Size",
+        "command": "markdown_sticky_reset_font_size"
+    },
+    {
         "caption": "Preferences: MarkdownSticky Settings",
         "command": "edit_settings",
         "args": {

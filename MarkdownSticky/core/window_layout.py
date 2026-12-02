@@ -14,6 +14,56 @@ DEFAULT_CASCADE_STEP_DIP = 28
 DEFAULT_EDGE_MARGIN_DIP = 48
 MAX_CASCADE_SLOTS = 12
 
+DEFAULT_STICKY_FONT_SIZE = 12
+MIN_STICKY_FONT_SIZE = 8
+MAX_STICKY_FONT_SIZE = 36
+
+
+def _clean_font_number(val: int | float) -> int | float:
+    if isinstance(val, float) and val.is_integer():
+        return int(val)
+    return round(val, 2) if isinstance(val, float) else int(val)
+
+
+def normalize_sticky_font_size(
+    raw: Any,
+    *,
+    default_size: int | float = DEFAULT_STICKY_FONT_SIZE,
+) -> int | float | None:
+    """Validate Sticky Note font size; ``None`` means inherit global editor size."""
+    if raw is None:
+        return None
+    if isinstance(raw, (int, float)) and not isinstance(raw, bool) and raw > 0:
+        clamped = min(max(raw, MIN_STICKY_FONT_SIZE), MAX_STICKY_FONT_SIZE)
+        return _clean_font_number(clamped)
+    clamped_default = min(
+        max(default_size, MIN_STICKY_FONT_SIZE),
+        MAX_STICKY_FONT_SIZE,
+    )
+    return _clean_font_number(clamped_default)
+
+
+def step_sticky_font_size(
+    current_raw: Any,
+    delta: int | float,
+    *,
+    fallback_size: Any = DEFAULT_STICKY_FONT_SIZE,
+) -> int | float:
+    """Step Sticky Note font size by ``delta`` within ``[MIN, MAX]`` bounds."""
+    base = normalize_sticky_font_size(current_raw)
+    if base is None:
+        base = normalize_sticky_font_size(fallback_size)
+    if base is None:
+        base = DEFAULT_STICKY_FONT_SIZE
+
+    step_val = (
+        delta
+        if isinstance(delta, (int, float)) and not isinstance(delta, bool)
+        else 0
+    )
+    clamped = min(max(base + step_val, MIN_STICKY_FONT_SIZE), MAX_STICKY_FONT_SIZE)
+    return _clean_font_number(clamped)
+
 
 @dataclass(frozen=True)
 class Rect:

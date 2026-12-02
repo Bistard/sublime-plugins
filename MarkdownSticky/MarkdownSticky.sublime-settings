@@ -36,8 +36,10 @@
     // a Sticky Note window (ignored when the source tab is the only tab in that window).
     "close_source_tab_on_pop_out": true,
 
-    // Optional Sticky-window-only visual overrides (null = inherit global editor settings).
-    "sticky_font_size": null,
+    // Sticky-window-only visual overrides:
+    // - sticky_font_size: independent font size in pt (set null to inherit global font_size).
+    // - sticky_color_scheme: optional color scheme path (null = inherit global color_scheme).
+    "sticky_font_size": 12,
     "sticky_color_scheme": null,
 
     // Maximum number of saved Sticky Notes retained in the recall list.

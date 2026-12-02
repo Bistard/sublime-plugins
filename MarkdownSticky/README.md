@@ -6,7 +6,7 @@ Standalone chromeless **Sticky Note** mini-windows and Markdown Todo workflow fo
 
 ### 1. Standalone Sticky Note Mini-Windows
 * **Distraction-Free Chromeless Window**:
-  * Opens an independent Sublime Text mini-window (`380 × 460` DIPs by default, HiDPI-aware) with menu bar, tab bar, sidebar, minimap, status bar, and gutter hidden, word-wrap enabled, and `MarkdownGlanceBar` suppressed inside the narrow sticky frame.
+  * Opens an independent Sublime Text mini-window (`380 × 460` DIPs by default, HiDPI-aware) with menu bar, tab bar, sidebar, minimap, status bar, and gutter hidden, word-wrap enabled, an independent compact font size (`12pt` by default, isolated from your main editor's `font_size`), and `MarkdownGlanceBar` suppressed inside the narrow sticky frame.
   * Because every Sticky Note is a real Sublime Markdown buffer, [`MarkdownFlow`](../MarkdownFlow) (`Enter` task continuation, `Tab` / `Shift+Tab` indent, inline formatting, smart URL paste) and [`MarkdownFold`](../MarkdownFold) (heading section folding) work out of the box.
 * **Zero-Dependency Win32 Window Control (Windows)**:
   * Uses `window.hwnd()` + Python's standard-library `ctypes.windll.user32`:
@@ -35,6 +35,8 @@ Standalone chromeless **Sticky Note** mini-windows and Markdown Todo workflow fo
 | --- | --- | --- |
 | `Ctrl+Alt+N` (`Cmd+Alt+N` on macOS) | New Sticky Note window | Global |
 | `Alt+D` | Toggle Todo `- [ ]` ↔ `- [x]` / convert line to Todo | Markdown prose |
+| `Ctrl+=` / `Ctrl+-` / `Ctrl+Wheel` (`Cmd+=` / `Cmd+-` on macOS) | Zoom Sticky Note font size only (isolated from main editor) | Sticky Note window |
+| `Ctrl+0` (`Cmd+0` on macOS) | Reset Sticky Note font size to `12pt` | Sticky Note window |
 
 ## Settings
 
@@ -53,7 +55,7 @@ Accessible via `Preferences -> Package Settings -> MarkdownSticky -> Settings`:
     "todo_in_all_markdown": true,
     "style_completed_todo": true,
     "close_source_tab_on_pop_out": true,
-    "sticky_font_size": null,
+    "sticky_font_size": 12,
     "sticky_color_scheme": null,
     "max_recent_notes": 50
 }

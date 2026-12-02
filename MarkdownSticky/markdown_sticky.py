@@ -45,6 +45,7 @@ from .core.toolbar_engine import (
 from .core.win32_bridge import Win32WindowController, clamp_opacity
 from .core.window_layout import (
     DEFAULT_HEIGHT_DIP,
+    DEFAULT_STICKY_FONT_SIZE,
     DEFAULT_WIDTH_DIP,
     MIN_WINDOW_HEIGHT,
     MIN_WINDOW_WIDTH,
@@ -52,7 +53,9 @@ from .core.window_layout import (
     Rect,
     clamp_rect_to_work_area,
     compute_initial_rect,
+    normalize_sticky_font_size,
     scale_dip_to_px,
+    step_sticky_font_size,
 )
 
 SETTINGS_FILE = "MarkdownSticky.sublime-settings"
@@ -86,6 +89,7 @@ _last_toolbar_sig: dict[int, tuple[Any, ...]] = {}
 _pending_todo_seq: dict[int, int] = {}
 _pending_autosave_seq: dict[int, int] = {}
 _window_pinned: dict[int, bool] = {}
+_window_opacity_applied: dict[int, float] = {}
 
 
 # ── Settings & Persistence Helpers ──────────────────────────────────────────
@@ -166,6 +170,16 @@ def _max_todo_file_size() -> int:
 
 def _close_source_tab_on_pop_out() -> bool:
     return bool(_settings().get("close_source_tab_on_pop_out", True))
+
+
+def _sticky_font_size() -> int | float | None:
+    s = _settings()
+    raw = (
+        s.get("sticky_font_size")
+        if s.has("sticky_font_size")
+        else DEFAULT_STICKY_FONT_SIZE
+    )
+    return normalize_sticky_font_size(raw)
 
 
 def _get_store() -> StickyStateStore:
@@ -308,23 +322,78 @@ def _apply_sticky_view_settings(view: sublime.View, *, pinned: bool | None = Non
     vs.set("margin", 12)
     vs.set("scroll_past_end", False)
 
-    font_size = _settings().get("sticky_font_size")
-    if isinstance(font_size, (int, float)) and not isinstance(font_size, bool) and font_size > 0:
-        vs.set("font_size", font_size)
-        vs.set(VIEW_FLAG_FONT_MANAGED, True)
+    font_size = _sticky_font_size() if _is_plugin_enabled(view) else None
+    if font_size is not None:
+        if vs.get("font_size") != font_size or not vs.get(VIEW_FLAG_FONT_MANAGED):
+            vs.set("font_size", font_size)
+            vs.set(VIEW_FLAG_FONT_MANAGED, True)
     elif vs.get(VIEW_FLAG_FONT_MANAGED):
         vs.erase("font_size")
         vs.erase(VIEW_FLAG_FONT_MANAGED)
 
-    scheme = _settings().get("sticky_color_scheme")
+    scheme = _settings().get("sticky_color_scheme") if _is_plugin_enabled(view) else None
     if isinstance(scheme, str) and scheme.strip():
-        vs.set("color_scheme", scheme.strip())
-        vs.set(VIEW_FLAG_SCHEME_MANAGED, True)
+        clean_scheme = scheme.strip()
+        if vs.get("color_scheme") != clean_scheme or not vs.get(VIEW_FLAG_SCHEME_MANAGED):
+            vs.set("color_scheme", clean_scheme)
+            vs.set(VIEW_FLAG_SCHEME_MANAGED, True)
     elif vs.get(VIEW_FLAG_SCHEME_MANAGED):
         vs.erase("color_scheme")
         vs.erase(VIEW_FLAG_SCHEME_MANAGED)
 
     _sync_view_syntax(view)
+
+
+def _sync_all_sticky_font_sizes() -> None:
+    for win in sublime.windows():
+        for view in win.views():
+            if _is_sticky_view(view):
+                _apply_sticky_view_settings(view)
+
+
+def _adjust_sticky_font_size(
+    delta: int | float,
+    *,
+    ref_view: sublime.View | None = None,
+) -> None:
+    s = _settings()
+    current_raw = (
+        s.get("sticky_font_size")
+        if s.has("sticky_font_size")
+        else DEFAULT_STICKY_FONT_SIZE
+    )
+    if ref_view is not None and ref_view.is_valid():
+        fallback: Any = ref_view.settings().get("font_size", DEFAULT_STICKY_FONT_SIZE)
+    else:
+        fallback = sublime.load_settings("Preferences.sublime-settings").get(
+            "font_size",
+            DEFAULT_STICKY_FONT_SIZE,
+        )
+
+    new_size = step_sticky_font_size(current_raw, delta, fallback_size=fallback)
+    s.set("sticky_font_size", new_size)
+    sublime.save_settings(SETTINGS_FILE)
+    _sync_all_sticky_font_sizes()
+    sublime.status_message(f"MarkdownSticky: 便签字号 {new_size}")
+
+
+def _reset_sticky_font_size() -> None:
+    s = _settings()
+    if s.has("default_sticky_font_size"):
+        target = normalize_sticky_font_size(s.get("default_sticky_font_size"))
+        if target is not None and target != DEFAULT_STICKY_FONT_SIZE:
+            s.set("sticky_font_size", target)
+            sublime.save_settings(SETTINGS_FILE)
+            _sync_all_sticky_font_sizes()
+            sublime.status_message(f"MarkdownSticky: 便签字号已重置为 {target}")
+            return
+
+    s.erase("sticky_font_size")
+    sublime.save_settings(SETTINGS_FILE)
+    _sync_all_sticky_font_sizes()
+    sublime.status_message(
+        f"MarkdownSticky: 便签字号已重置为 {DEFAULT_STICKY_FONT_SIZE}"
+    )
 
 
 def _sync_scratch_flag(view: sublime.View) -> None:
@@ -505,7 +574,9 @@ def _refresh_all_windows(*, force: bool = False) -> None:
             _apply_sticky_chrome(win)
             hwnd = _get_hwnd(win)
             if hwnd and _win32.is_supported:
-                sticky_hwnds.append(hwnd)
+                if force or _window_opacity_applied.get(hwnd) != opacity:
+                    _window_opacity_applied[hwnd] = opacity
+                    sticky_hwnds.append(hwnd)
         for view in win.views():
             _refresh_view_all(view, force=force)
 
@@ -630,6 +701,7 @@ def _apply_win32_sticky_placement(
             return
         _win32.apply_geometry(h, rect, pinned=pinned, activate=activate)
         _win32.set_opacity(h, opacity)
+        _window_opacity_applied[h] = opacity
 
     sublime.set_timeout_async(lambda: _apply_async(True), 5)
 
@@ -858,6 +930,46 @@ class MarkdownStickyTogglePinCommand(sublime_plugin.WindowCommand):
         return _is_plugin_enabled()
 
 
+class MarkdownStickyAdjustFontSizeCommand(sublime_plugin.WindowCommand):
+    """Increase or decrease Sticky Note font size independently of global Preferences."""
+
+    def run(self, delta: int | float = 1) -> None:
+        if not _is_plugin_enabled():
+            return
+        _adjust_sticky_font_size(delta, ref_view=self.window.active_view())
+
+    def is_enabled(self) -> bool:
+        return _is_plugin_enabled()
+
+
+class MarkdownStickyResetFontSizeCommand(sublime_plugin.WindowCommand):
+    """Reset Sticky Note font size back to default (`12pt`) without touching global Preferences."""
+
+    def run(self) -> None:
+        if not _is_plugin_enabled():
+            return
+        _reset_sticky_font_size()
+
+    def is_enabled(self) -> bool:
+        return _is_plugin_enabled()
+
+
+class MarkdownStickyWheelZoomCommand(sublime_plugin.TextCommand):
+    """Route `Ctrl+Wheel` zoom to Sticky Note font size in sticky views, or global zoom otherwise."""
+
+    def run(self, edit: sublime.Edit, delta: int | float = 1) -> None:
+        del edit
+        win = self.view.window()
+        if (_is_sticky_view(self.view) or _is_sticky_window(win)) and _is_plugin_enabled(
+            self.view
+        ):
+            _adjust_sticky_font_size(delta, ref_view=self.view)
+            return
+
+        builtin_cmd = "increase_font_size" if delta > 0 else "decrease_font_size"
+        sublime.run_command(builtin_cmd)
+
+
 class MarkdownStickyPopOutCommand(sublime_plugin.WindowCommand):
     """Pop the current Markdown tab out into a standalone Sticky Note mini-window."""
 
@@ -1029,7 +1141,38 @@ class MarkdownStickyToggleTodoCommand(sublime_plugin.TextCommand):
 
 
 class MarkdownStickyListener(sublime_plugin.EventListener):
+    def on_query_context(
+        self,
+        view: sublime.View,
+        key: str,
+        operator: int,
+        operand: Any,
+        match_all: bool,
+    ) -> bool | None:
+        del match_all
+        if not key.startswith("md_sticky."):
+            return None
+
+        if key == "md_sticky.in_sticky_window":
+            result = bool(
+                (_is_sticky_view(view) or _is_sticky_window(view.window()))
+                and _is_plugin_enabled(view)
+            )
+        elif key == "md_sticky.can_toggle_todo":
+            result = _is_todo_active_for_view(view)
+        else:
+            return None
+
+        if operator == sublime.OP_EQUAL:
+            return result == operand
+        if operator == sublime.OP_NOT_EQUAL:
+            return result != operand
+        return None
+
     def on_new_async(self, view: sublime.View) -> None:
+        win = view.window()
+        if not _is_sticky_view(view) and _is_sticky_window(win):
+            _apply_sticky_view_settings(view, pinned=_is_window_pinned(win))
         _refresh_view_all(view)
 
     def on_load_async(self, view: sublime.View) -> None:
@@ -1127,7 +1270,7 @@ def _restore_hot_exit_sticky_windows() -> None:
 
 
 def _on_settings_changed() -> None:
-    _refresh_all_windows(force=True)
+    _refresh_all_windows(force=False)
 
 
 def plugin_loaded() -> None:
@@ -1146,6 +1289,12 @@ def plugin_unloaded() -> None:
             _clear_todo_decorations(view)
             if view.is_valid():
                 vs = view.settings()
+                if vs.get(VIEW_FLAG_FONT_MANAGED):
+                    vs.erase("font_size")
+                    vs.erase(VIEW_FLAG_FONT_MANAGED)
+                if vs.get(VIEW_FLAG_SCHEME_MANAGED):
+                    vs.erase("color_scheme")
+                    vs.erase(VIEW_FLAG_SCHEME_MANAGED)
                 syn = view.syntax()
                 if (
                     syn
@@ -1158,3 +1307,4 @@ def plugin_unloaded() -> None:
     _last_todo_sig.clear()
     _last_toolbar_sig.clear()
     _window_pinned.clear()
+    _window_opacity_applied.clear()

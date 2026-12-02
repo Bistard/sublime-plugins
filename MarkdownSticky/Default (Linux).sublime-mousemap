@@ -1,0 +1,14 @@
+[
+    {
+        "button": "scroll_up",
+        "modifiers": ["ctrl"],
+        "command": "markdown_sticky_wheel_zoom",
+        "args": { "delta": 1 }
+    },
+    {
+        "button": "scroll_down",
+        "modifiers": ["ctrl"],
+        "command": "markdown_sticky_wheel_zoom",
+        "args": { "delta": -1 }
+    }
+]
