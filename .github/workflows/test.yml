@@ -24,3 +24,5 @@ jobs:
         run: python -m unittest discover -s MarkdownFold/tests -t MarkdownFold -v
       - name: Run MarkdownGlanceBar unit tests
         run: python -m unittest discover -s MarkdownGlanceBar/tests -t MarkdownGlanceBar -v
+      - name: Run MarkdownSticky unit tests
+        run: python -m unittest discover -s MarkdownSticky/tests -t MarkdownSticky -v
