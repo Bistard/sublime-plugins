@@ -1,0 +1,11 @@
+[
+    { "caption": "-", "id": "markdown_sticky_sep" },
+    {
+        "caption": "弹出为便签小窗",
+        "command": "markdown_sticky_pop_out"
+    },
+    {
+        "caption": "切换待办状态",
+        "command": "markdown_sticky_toggle_todo"
+    }
+]

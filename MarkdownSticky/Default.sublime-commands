@@ -1,0 +1,30 @@
+[
+    {
+        "caption": "MarkdownSticky: New Sticky Note",
+        "command": "markdown_sticky_new"
+    },
+    {
+        "caption": "MarkdownSticky: Sticky Notes List",
+        "command": "markdown_sticky_list"
+    },
+    {
+        "caption": "MarkdownSticky: Pop Out Current File as Sticky Note",
+        "command": "markdown_sticky_pop_out"
+    },
+    {
+        "caption": "MarkdownSticky: Toggle Always on Top",
+        "command": "markdown_sticky_toggle_pin"
+    },
+    {
+        "caption": "MarkdownSticky: Toggle Todo Checkbox",
+        "command": "markdown_sticky_toggle_todo"
+    },
+    {
+        "caption": "Preferences: MarkdownSticky Settings",
+        "command": "edit_settings",
+        "args": {
+            "base_file": "${packages}/MarkdownSticky/MarkdownSticky.sublime-settings",
+            "default": "{\n\t$0\n}\n"
+        }
+    }
+]

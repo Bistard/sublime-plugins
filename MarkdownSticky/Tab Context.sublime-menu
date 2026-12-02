@@ -1,0 +1,8 @@
+[
+    { "caption": "-", "id": "markdown_sticky_tab_sep" },
+    {
+        "caption": "弹出为便签小窗",
+        "command": "markdown_sticky_pop_out",
+        "args": { "group": -1, "index": -1 }
+    }
+]

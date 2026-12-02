@@ -1,0 +1,50 @@
+%YAML 1.2
+---
+# Derived hidden Markdown syntax for MarkdownSticky.
+# Preserves the `text.html.markdown` root scope and all built-in GFM rules while
+# assigning `comment.line.todo-completed.markdown` to completed `- [x]` task text
+# so any Sublime Text color scheme renders completed tasks in muted grey.
+name: Markdown (Sticky Todo)
+scope: text.html.markdown
+version: 2
+hidden: true
+extends: Packages/Markdown/Markdown.sublime-syntax
+
+contexts:
+  list-blocks:
+    - meta_prepend: true
+    - match: ([ \t]*)([*+-])([ \t]+(\[)([xX])(\])[ \t]+)(.*)$
+      captures:
+        1: markup.list.unnumbered.markdown
+        2: markup.list.unnumbered.bullet.markdown punctuation.definition.list_item.markdown
+        3: markup.list.unnumbered.markdown
+        4: markup.checkbox.begin.markdown-gfm punctuation.definition.checkbox.begin.markdown-gfm
+        5: markup.checkbox.mark.markdown-gfm
+        6: markup.checkbox.end.markdown-gfm punctuation.definition.checkbox.end.markdown-gfm
+        7: comment.line.todo-completed.markdown
+      push: unordered-list-block
+
+  list-items:
+    - meta_prepend: true
+    - match: ([ \t]*)([*+-])([ \t]+(\[)([xX])(\])[ \t]+)(.*)$
+      captures:
+        1: markup.list.unnumbered.markdown
+        2: markup.list.unnumbered.bullet.markdown punctuation.definition.list_item.markdown
+        3: markup.list.unnumbered.markdown
+        4: markup.checkbox.begin.markdown-gfm punctuation.definition.checkbox.begin.markdown-gfm
+        5: markup.checkbox.mark.markdown-gfm
+        6: markup.checkbox.end.markdown-gfm punctuation.definition.checkbox.end.markdown-gfm
+        7: comment.line.todo-completed.markdown
+
+  block-quote-list-block:
+    - meta_prepend: true
+    - match: ([ \t]*)([*+-])([ \t]+(\[)([xX])(\])[ \t]+)(.*)$
+      captures:
+        1: markup.list.unnumbered.markdown
+        2: markup.list.unnumbered.bullet.markdown punctuation.definition.list_item.markdown
+        3: markup.list.unnumbered.markdown
+        4: markup.checkbox.begin.markdown-gfm punctuation.definition.checkbox.begin.markdown-gfm
+        5: markup.checkbox.mark.markdown-gfm
+        6: markup.checkbox.end.markdown-gfm punctuation.definition.checkbox.end.markdown-gfm
+        7: comment.line.todo-completed.markdown
+      push: block-quote-unordered-list-block-body

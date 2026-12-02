@@ -1,0 +1,45 @@
+{
+    // Master switch for MarkdownSticky features.
+    "enabled": true,
+
+    // Default Sticky Note window dimensions in DIPs (auto-scaled for HiDPI monitors).
+    "default_width": 380,
+    "default_height": 460,
+
+    // Whether newly created Sticky Note windows start pinned Always-on-Top.
+    "default_always_on_top": false,
+
+    // Sticky Note window opacity (0.25 to 1.0; 1.0 = fully opaque).
+    "window_opacity": 1.0,
+
+    // Automatically save path-backed Sticky Notes without prompting on edit/blur/close.
+    "autosave_enabled": true,
+    "autosave_delay_ms": 500,
+
+    // Show compact top-right toolbar (`置顶 · 新建 · 列表`) on line 1 of Sticky Notes.
+    "show_toolbar": true,
+    "toolbar_separator": " · ",
+    "annotation_color": "transparent",
+    "buttons": [
+        { "action": "pin",  "label": "置顶" },
+        { "action": "new",  "label": "新建" },
+        { "action": "list", "label": "列表" }
+    ],
+
+    // Enable Alt+D Todo toggle and completed `- [x]` muted grey + wavy styling
+    // across all Markdown views (set false to restrict to Sticky Note windows).
+    "todo_in_all_markdown": true,
+    "style_completed_todo": true,
+    "max_todo_file_size": 500000,
+
+    // Close the source tab in the main window when popping a Markdown file out into
+    // a Sticky Note window (ignored when the source tab is the only tab in that window).
+    "close_source_tab_on_pop_out": true,
+
+    // Optional Sticky-window-only visual overrides (null = inherit global editor settings).
+    "sticky_font_size": null,
+    "sticky_color_scheme": null,
+
+    // Maximum number of saved Sticky Notes retained in the recall list.
+    "max_recent_notes": 50
+}
